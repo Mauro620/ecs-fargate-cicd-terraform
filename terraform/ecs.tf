@@ -41,6 +41,11 @@ resource "aws_ecs_task_definition" "app" {
   memory                   = "512"    # 512 MB
   execution_role_arn       = aws_iam_role.task_execution.arn
 
+  # Task role: lo asume el PROCESO dentro del contenedor.
+  # Es distinto del execution role, que lo usa el agente de ECS.
+  # Aqui solo habilita ECS Exec (abrir el canal con SSM).
+  task_role_arn = aws_iam_role.task.arn
+
   runtime_platform {
     operating_system_family = "LINUX"
     cpu_architecture        = "X86_64"
@@ -79,6 +84,11 @@ resource "aws_ecs_service" "app" {
   task_definition = aws_ecs_task_definition.app.arn
   desired_count   = var.desired_count
   launch_type     = "FARGATE"
+
+  # Permite 'aws ecs execute-command' para entrar al contenedor y
+  # generar carga real de CPU, que es lo que pide el enunciado.
+  # Requiere platform version 1.4.0 o superior (LATEST ya lo es).
+  enable_execute_command = true
 
   # Rolling deployment, requerido por el numeral 4.
   # 100/200 significa: nunca bajar de 2 tareas sanas, y poder
