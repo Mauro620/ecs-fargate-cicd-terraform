@@ -69,6 +69,75 @@ box-shadow:0 14px 36px rgba(0,0,0,.28)}
 </style>
 </head>
 <body>
+
+<!-- ══════════════════════════════════════════════════════════════
+     Panel del trabajo final. Los marcadores __TASK_ID__, __AZ__ y
+     __BUILD_TAG__ los sustituye entrypoint.sh al arrancar el
+     contenedor, leyendo $ECS_CONTAINER_METADATA_URI_V4/task.
+     ══════════════════════════════════════════════════════════════ -->
+<style>
+  body{padding-bottom:150px}
+  #lab-info{position:fixed;bottom:0;left:0;right:0;z-index:60;
+    background:rgba(13,27,46,.96);backdrop-filter:blur(14px);
+    border-top:3px solid #ff9900;color:#eef5ff;
+    font-family:system-ui,-apple-system,"Segoe UI",sans-serif;
+    padding:14px 26px;box-shadow:0 -8px 28px rgba(0,0,0,.45)}
+  #lab-info .fila{display:flex;flex-wrap:wrap;gap:14px 34px;align-items:flex-end;
+    max-width:1400px;margin:0 auto}
+  #lab-info .t{font-size:.72rem;letter-spacing:.14em;text-transform:uppercase;
+    color:#9db0c8;margin-bottom:3px}
+  #lab-info .v{font-size:1rem;font-weight:600;line-height:1.25}
+  #lab-info .dato{font-family:ui-monospace,"IBM Plex Mono",Menlo,Consolas,monospace;
+    font-size:1.22rem;font-weight:700;color:#45e0a0;letter-spacing:.5px;
+    word-break:break-all}
+  #lab-info .az{color:#00bceb}
+  #lab-info .sep{width:1px;align-self:stretch;background:rgba(157,176,200,.28)}
+  #lab-info .pie{font-size:.72rem;color:#9db0c8;margin-top:9px;
+    max-width:1400px;margin-left:auto;margin-right:auto}
+  @media(max-width:760px){
+    body{padding-bottom:230px}
+    #lab-info .sep{display:none}
+    #lab-info .dato{font-size:1.02rem}
+  }
+</style>
+
+<div id="lab-info">
+  <div class="fila">
+
+    <div>
+      <div class="t">Integrantes</div>
+      <div class="v">Mauricio Correa &nbsp;·&nbsp; Ferney Avila</div>
+    </div>
+
+    <div class="sep"></div>
+
+    <div>
+      <div class="t">Curso / Grupo</div>
+      <div class="v">Computaci&oacute;n en la Nube &mdash; Grupo 601</div>
+    </div>
+
+    <div class="sep"></div>
+
+    <div>
+      <div class="t">Identificador de la tarea ECS</div>
+      <div class="dato">__TASK_ID__</div>
+    </div>
+
+    <div class="sep"></div>
+
+    <div>
+      <div class="t">Zona de disponibilidad</div>
+      <div class="dato az">__AZ__</div>
+    </div>
+
+  </div>
+  <div class="pie">
+    Versi&oacute;n desplegada: <strong>__BUILD_TAG__</strong> &nbsp;&middot;&nbsp;
+    Recarga la p&aacute;gina: el identificador cambia porque el ALB reparte
+    el tr&aacute;fico entre las tareas del servicio ECS.
+  </div>
+</div>
+
 <nav><strong>IUE 2026</strong><div><a href="#comparacion">Comparación</a><a href="#mercado">Mercado</a><a href="#ia">IA</a><a href="#ia2">IA 2</a><a href="#academias">Academias</a><a href="#marca">Marca</a><a href="#certificaciones">Certificaciones</a><a href="#decision">Conclusión</a><a href="#niveles">Niveles</a></div></nav>
 
 <section class="intro-slide">
