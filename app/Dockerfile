@@ -1,4 +1,8 @@
-FROM httpd:2.4-alpine
+# Imagen base desde ECR Public, el espejo de AWS de las imagenes
+# oficiales de Docker. Docker Hub limita las descargas anonimas por IP,
+# y CodeBuild corre en IPs compartidas de AWS: tirando de Docker Hub la
+# build falla con "429 Too Many Requests" de forma intermitente.
+FROM public.ecr.aws/docker/library/httpd:2.4-alpine
 
 RUN apk add --no-cache curl jq
 
