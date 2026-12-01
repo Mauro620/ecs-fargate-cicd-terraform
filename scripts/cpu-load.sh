@@ -1,25 +1,35 @@
 #!/usr/bin/env bash
-# Satura la CPU de TODAS las tareas del servicio usando ECS Exec.
-# El enunciado pide demostrar el Auto Scaling "generando carga en cpu".
-# La carga HTTP no sirve: Apache con contenido estatico casi no consume CPU.
+# Genera carga REAL de CPU dentro de una tarea de ECS.
+#
+# Por que es interactivo y bloquea: ECS Exec mata el grupo de procesos
+# cuando la sesion de SSM termina. Un 'yes &' lanzado y abandonado muere
+# con la sesion, aunque se use setsid o nohup. La unica forma fiable es
+# mantener la sesion abierta, y 'wait' se encarga de eso.
+#
+# Uso:
+#   ./scripts/cpu-load.sh        → carga la primera tarea
+#   ./scripts/cpu-load.sh 1      → carga la segunda tarea (otra terminal)
+#
+# Deja la ventana abierta. Ctrl+C detiene la carga y cierra la sesion.
 set -euo pipefail
 
 CLUSTER="${CLUSTER:-ecs-fargate-cicd-cluster}"
 SERVICE="${SERVICE:-ecs-fargate-cicd-service}"
-PROCS="${1:-2}"   # procesos 'yes' por tarea
+INDICE="${1:-0}"
+PROCS="${PROCS:-2}"
 
-TASKS=$(aws ecs list-tasks --cluster "$CLUSTER" --service-name "$SERVICE" \
-          --query 'taskArns[]' --output text)
+TASK=$(aws ecs list-tasks --cluster "$CLUSTER" --service-name "$SERVICE" \
+        --query "taskArns[$INDICE]" --output text)
 
-[ -z "$TASKS" ] && { echo "No hay tareas corriendo."; exit 1; }
+[ "$TASK" = "None" ] || [ -z "$TASK" ] && { echo "No hay tarea en el indice $INDICE"; exit 1; }
 
-for T in $TASKS; do
-  echo "→ Cargando ${T##*/}"
-  aws ecs execute-command \
-    --cluster "$CLUSTER" --task "$T" --container web --interactive \
-    --command "/bin/sh -c 'for i in \$(seq $PROCS); do setsid yes > /dev/null 2>&1 & done; echo CPU cargada'"
-done
+CARGA=""
+for _ in $(seq "$PROCS"); do CARGA="${CARGA}yes > /dev/null & "; done
 
+echo "→ Cargando ${TASK##*/} con $PROCS procesos"
+echo "  DEJA ESTA VENTANA ABIERTA. Ctrl+C para detener."
 echo
-echo "✓ Carga lanzada. Vigila el escalado en otra terminal:"
-echo "  ./scripts/watch-scaling.sh"
+
+aws ecs execute-command \
+  --cluster "$CLUSTER" --task "$TASK" --container web --interactive \
+  --command "/bin/sh -c '${CARGA}echo CARGA ACTIVA en \$(hostname); wait'"
