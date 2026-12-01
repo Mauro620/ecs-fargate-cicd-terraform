@@ -94,13 +94,21 @@ data "aws_iam_policy_document" "pipeline" {
     resources = [aws_codestarconnections_connection.github.arn]
   }
 
+  # Permisos minimos documentados para la accion de deploy en ECS.
+  # DescribeTasks y ListTasks los usa CodePipeline para esperar a que
+  # el rolling deployment estabilice; sin ellos falla con el mensaje
+  # generico "insufficient permissions to access ECS".
   # Describe/Register no admiten restriccion por recurso.
   statement {
     actions = [
       "ecs:DescribeServices",
+      "ecs:DescribeClusters",
       "ecs:DescribeTaskDefinition",
+      "ecs:DescribeTasks",
+      "ecs:ListTasks",
       "ecs:RegisterTaskDefinition",
       "ecs:UpdateService",
+      "ecs:TagResource",
     ]
     resources = ["*"]
   }
@@ -108,8 +116,15 @@ data "aws_iam_policy_document" "pipeline" {
   # Se olvida siempre: sin PassRole la etapa Deploy falla con AccessDenied
   # al registrar la task definition que referencia el execution role.
   statement {
-    actions   = ["iam:PassRole"]
-    resources = [aws_iam_role.task_execution.arn]
+    actions = ["iam:PassRole"]
+
+    # LOS DOS roles: el execution role (descarga de ECR y logs) y el
+    # task role (ECS Exec). La task definition referencia ambos, asi
+    # que RegisterTaskDefinition necesita poder pasarlos.
+    resources = [
+      aws_iam_role.task_execution.arn,
+      aws_iam_role.task.arn,
+    ]
 
     condition {
       test     = "StringEquals"
